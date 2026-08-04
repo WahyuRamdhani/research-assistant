@@ -41,6 +41,34 @@ Nothing bypasses the approval gate. If you want a fully offline mode, use
      configured to search the entire web, and a
      [Custom Search API key](https://console.cloud.google.com/apis/credentials).
 
+## Sharing a Windows executable with colleagues
+
+A GitHub Actions workflow (`.github/workflows/build-windows.yml`) builds a
+standalone `research-assistant.exe` on `windows-latest` — no one needs Python
+installed to run it. It builds from `research-assistant.spec` (a PyInstaller
+onefile build; `chromadb` needs `--collect-all` because it does dynamic
+imports that PyInstaller can't see statically).
+
+To get a copy:
+- **Quick/dev builds**: every push runs the workflow and uploads
+  `research-assistant-windows` as a build artifact (Actions tab → the run →
+  Artifacts). Requires GitHub repo access; artifacts expire after ~90 days.
+- **Stable copy to hand out**: push a tag like `v0.1.0` — the workflow
+  attaches `research-assistant.exe` to a GitHub Release, which is a permanent
+  downloadable link.
+
+What colleagues still need to do themselves — packaging the app doesn't
+remove these steps:
+1. Install [Ollama](https://ollama.com) and run `ollama pull llama3.1` /
+   `ollama pull nomic-embed-text`. The exe talks to it over `localhost`; it
+   can't be bundled into the exe since it's a separate background service.
+2. Put a `.env` file (copied from `.env.example`) in the same folder as the
+   exe, pointing `SOURCE_DIR` at *their own* local files and filling in their
+   own Google API credentials. Nobody's confidential files or API keys ride
+   along with the exe itself — each person's `.env` and source files stay
+   local to them.
+3. Run it from that folder, e.g. `.\research-assistant.exe ingest`.
+
 ## Usage
 
 ```
